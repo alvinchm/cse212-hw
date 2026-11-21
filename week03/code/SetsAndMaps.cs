@@ -21,10 +21,27 @@ public static class SetsAndMaps
     /// <param name="words">An array of 2-character words (lowercase, no duplicates)</param>
     public static string[] FindPairs(string[] words)
     {
-        // TODO Problem 1 - ADD YOUR CODE HERE
-        return [];
-    }
+        var seen = new HashSet<string>();
+        var pairs = new List<string>();
 
+        foreach (var word in words)
+        {
+            if (word[0] == word[1])
+                continue;
+
+            var reversed = $"{word[1]}{word[0]}";
+            if (seen.Contains(reversed))
+            {
+                pairs.Add($"{reversed} & {word}");
+            }
+            else
+            {
+                seen.Add(word);
+            }
+        }
+
+        return pairs.ToArray();
+    }
     /// <summary>
     /// Read a census file and summarize the degrees (education)
     /// earned by those contained in the file.  The summary
@@ -42,7 +59,16 @@ public static class SetsAndMaps
         foreach (var line in File.ReadLines(filename))
         {
             var fields = line.Split(",");
-            // TODO Problem 2 - ADD YOUR CODE HERE
+            var degree = fields[3].Trim();
+
+            if (degrees.ContainsKey(degree))
+            {
+                degrees[degree]++;
+            }
+            else
+            {
+                degrees[degree] = 1;
+            }
         }
 
         return degrees;
@@ -66,8 +92,36 @@ public static class SetsAndMaps
     /// </summary>
     public static bool IsAnagram(string word1, string word2)
     {
-        // TODO Problem 3 - ADD YOUR CODE HERE
-        return false;
+        var letterCounts = new Dictionary<char, int>();
+
+        foreach (var c in word1)
+        {
+            if (c == ' ')
+                continue;
+
+            var lower = char.ToLower(c);
+            if (letterCounts.ContainsKey(lower))
+                letterCounts[lower]++;
+            else
+                letterCounts[lower] = 1;
+        }
+
+        foreach (var c in word2)
+        {
+            if (c == ' ')
+                continue;
+
+            var lower = char.ToLower(c);
+            if (!letterCounts.ContainsKey(lower))
+                return false;
+
+            if (letterCounts[lower] == 1)
+                letterCounts.Remove(lower);
+            else
+                letterCounts[lower]--;
+        }
+
+        return letterCounts.Count == 0;
     }
 
     /// <summary>
@@ -101,6 +155,15 @@ public static class SetsAndMaps
         // on those classes so that the call to Deserialize above works properly.
         // 2. Add code below to create a string out each place a earthquake has happened today and its magitude.
         // 3. Return an array of these string descriptions.
-        return [];
+        if (featureCollection?.Features == null)
+            return [];
+
+        var summary = new List<string>();
+        foreach (var feature in featureCollection.Features)
+        {
+            summary.Add($"{feature.Properties.Place} - Mag {feature.Properties.Mag}");
+        }
+
+        return summary.ToArray();
     }
 }
